@@ -1,4 +1,34 @@
 ---
-import type { GetStaticPaths } from "astro";
-
+export const prerender = false;
+import Layout from "../../layouts/Layout.astro";
+import Description from '../../components/Description.astro'
+import Image from "astro/components/Image.astro";
+const slug = Astro.params.slug
+const URL = import.meta.env.PUBLIC_BASE_URL + `/${slug}`
+const res = await fetch(URL);
+const pokemon = await res.json();
 ---
+
+<Layout title={pokemon.name}>
+  <h3 class="text-center text-3xl font-semibold uppercase">{pokemon.name}</h3>
+  <section class="flex mt-4 justify-center items-center gap-8 max-w-4xl mx-auto">
+    <figure class="bg-gray-300">
+      <Image
+        src={pokemon.sprites.other["official-artwork"].front_default}
+        alt="img"
+        width={400}
+        height={400}
+      />
+    </figure>
+    <div class="flex-1 px-8 space-y-4">
+      <Description text="height">{pokemon.height}</Description>
+      <Description text="weight">{pokemon.weight} lbs</Description>
+      <Description text="abilities">
+        {pokemon.abilities[0].ability.name}
+      </Description>
+      <Description text="Type">
+        {pokemon.types.map((item) => item.type.name).join(", ")}
+      </Description>
+    </div>
+  </section>
+</Layout>
